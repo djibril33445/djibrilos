@@ -1,122 +1,50 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Djibril OS - Horizon</title>
-    <link href="https://googleapis.com" rel="stylesheet">
-    <style>
-        :root {
-            --bg-body: #C2E3F4; --text-main: #0B1D3A; --text-sub: #3A506B;              
-            --shape-light-large: #DCEFF9; --shape-medium-right: #5599CE;    
-            --shape-circle: #1D66C4; --shape-pill: #E2EFF7; --shape-accent-circle: #A6C3EE;   
-            --btn-bg: #0B1D3A; --btn-text: #FFFFFF; --badge-bg: #FFFFFF;
-            --toggle-bg: #FFFFFF; --menu-bg: #FFFFFF; --menu-line: #0B1D3A;
-            --drawer-bg: rgba(234, 245, 250, 0.95); --drawer-item-hover: #D2E7F5;
-        }
-        [data-theme="dark"] {
-            --bg-body: #101419; --text-main: #E2E2E6; --text-sub: #8C9199;              
-            --shape-light-large: #2F3B4C; --shape-medium-right: #0B4596;    
-            --shape-circle: #122C54; --shape-pill: #3D4B5E; --shape-accent-circle: #C2D5EE;   
-            --btn-bg: #E2E2E6; --btn-text: #101419; --badge-bg: #1F252C;
-            --toggle-bg: #1F252C; --menu-bg: #1F252C; --menu-line: #E2E2E6;
-            --drawer-bg: rgba(26, 33, 42, 0.95); --drawer-item-hover: #263243;
-        }
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Roboto', sans-serif; -webkit-font-smoothing: antialiased; transition: background-color 0.4s cubic-bezier(0.2,0,0,1), color 0.4s ease, border-color 0.4s ease, transform 0.2s ease, box-shadow 0.2s ease; }
-        body { background-color: var(--bg-body); color: var(--text-main); overflow-x: hidden; min-height: 100vh; display: flex; align-items: center; justify-content: center; position: relative; }
-        
-        /* Boutons fixes en haut de page */
-        .theme-toggle { position: absolute; top: 24px; left: 24px; z-index: 40; background-color: var(--toggle-bg); border: 1px solid rgba(0,0,0,0.05); color: var(--text-main); padding: 10px 18px; border-radius: 100px; cursor: pointer; font-weight: 500; font-size: 0.9rem; box-shadow: 0 4px 12px rgba(0,0,0,0.04); display: flex; align-items: center; height: 44px; }
-        .theme-toggle:hover { transform: scale(1.04); box-shadow: 0 6px 16px rgba(0,0,0,0.1); }
-        
-        .menu-button { position: absolute; top: 24px; right: 24px; z-index: 50; background-color: var(--menu-bg); border: 1px solid rgba(0,0,0,0.05); width: 44px; height: 44px; border-radius: 50%; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.04); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; }
-        .menu-button:hover { transform: scale(1.06); box-shadow: 0 6px 16px rgba(0,0,0,0.1); }
-        
-        .menu-line { width: 18px; height: 2px; background-color: var(--menu-line); border-radius: 2px; transition: transform 0.3s ease, opacity 0.3s ease; }
-        .menu-button.active .menu-line:nth-child(1) { transform: translateY(6px) rotate(45deg); }
-        .menu-button.active .menu-line:nth-child(2) { opacity: 0; }
-        .menu-button.active .menu-line:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
-        
-        /* Menu tiroir latéral PixelOS corrigé */
-        .nav-drawer { position: fixed; top: 0; right: -320px; width: 300px; height: 100%; background-color: var(--drawer-bg); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); z-index: 45; box-shadow: -10px 0 40px rgba(0,0,0,0.1); padding: 100px 24px 40px 24px; display: flex; flex-direction: column; gap: 12px; transition: right 0.4s cubic-bezier(0.2, 0, 0, 1); }
-        .nav-drawer.open { right: 0; }
-        .drawer-item { display: flex; align-items: center; padding: 14px 20px; border-radius: 100px; text-decoration: none; color: var(--text-main); font-size: 1.05rem; font-weight: 500; cursor: pointer; }
-        .drawer-item:hover { background-color: var(--drawer-item-hover); transform: translateX(-4px); }
-        .theme-toggle:active, .menu-button:active, .drawer-item:active { transform: scale(0.96); }
-        
-        /* Logo d'en-tête */
-        .brand-logo { width: 110px; height: 110px; object-fit: contain; margin-bottom: 16px; }
-        
-        /* Éléments géométriques */
-        .bg-shape-left { position: absolute; bottom: -15%; left: -10%; width: 55vw; height: 55vw; background-color: var(--shape-light-large); border-radius: 45% 55% 50% 50% / 50% 45% 55% 50%; z-index: 1; }
-        .bg-shape-right { position: absolute; top: -20%; right: -15%; width: 60vw; height: 60vw; background-color: var(--shape-medium-right); border-radius: 55% 45% 40% 60% / 50% 60% 40% 50%; z-index: 1; }
-        
-        /* Zone de contenu principale */
-        .container { position: relative; z-index: 10; max-width: 1200px; width: 100%; padding: 120px 40px 40px 40px; display: flex; flex-direction: column; align-items: flex-start; }
-        .badge { background-color: var(--badge-bg); padding: 8px 18px; border-radius: 16px; font-size: 0.9rem; font-weight: 500; letter-spacing: 0.3px; color: var(--shape-circle); margin-bottom: 24px; display: inline-block; box-shadow: 0 2px 8px rgba(0,0,0,0.02); }
-        .brand-wrapper { margin-bottom: 24px; }
-        h1 { font-family: 'Space Grotesk', sans-serif; font-size: 4.5rem; font-weight: 700; color: var(--text-main); letter-spacing: -1.5px; line-height: 1.1; margin-bottom: 8px; }
-        .slogan { font-size: 1.1rem; font-weight: 500; text-transform: uppercase; letter-spacing: 5px; color: var(--text-sub); }
-        p.description { font-size: 1.25rem; max-width: 520px; line-height: 1.6; color: var(--text-sub); margin-bottom: 40px; }
-        .btn-download { display: inline-flex; align-items: center; background-color: var(--btn-bg); color: var(--btn-text); text-decoration: none; padding: 18px 36px; border-radius: 100px; font-size: 1.1rem; font-weight: 500; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
-        .btn-download:hover { transform: scale(1.04); box-shadow: 0 8px 24px rgba(0,0,0,0.15); }
-        
-        @media (max-width: 900px) { 
-            h1 { font-size: 3rem; } 
-            .container { align-items: center; text-align: center; padding-top: 140px; padding-left: 20px; padding-right: 20px; } 
-            .nav-drawer { width: 280px; }
-            .brand-logo { width: 90px; height: 90px; }
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DjibrilOS 1.1</title>
+  <style>
+    body{margin:0;font-family:system-ui,sans-serif;background:#111610;color:#e2f5d8;text-align:center;padding:40px 20px}
+    .badge{display:inline-block;background:#232e21;color:#2FBF66;padding:8px 16px;border-radius:99px;font-weight:700;font-size:14px}
+    h1{font-size:2.8rem;margin:16px 0 12px}
+    p{color:#a3bfa0;max-width:560px;margin:0 auto 28px;font-size:1.1rem}
+    .btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:40px}
+    a{padding:14px 26px;border-radius:99px;font-weight:700;text-decoration:none}
+    .p{background:#2FBF66;color:#072110}
+    .s{background:#232e21;color:#e2f5d8}
+    .box{max-width:680px;margin:0 auto 24px;background:#192118;border:1px solid #2c3a27;border-radius:24px;padding:24px;text-align:left}
+    pre{color:#2FBF66;overflow-x:auto;font-size:13px;line-height:1.2}
+    .grid{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+    .card{background:#192118;border:1px solid #2c3a27;border-radius:22px;padding:20px;text-align:left}
+  </style>
 </head>
 <body>
-    <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()"><span>Dark Mode</span></button>
-    
-    <button class="menu-button" id="menuBtn" aria-label="Menu" onclick="toggleMenu()">
-        <div class="menu-line"></div><div class="menu-line"></div><div class="menu-line"></div>
-    </button>
-    
-    <nav id="navDrawer" class="nav-drawer">
-        <a href="#" class="drawer-item">📥 Download ISO</a>
-        <a href="#" class="drawer-item">ℹ️ Infos</a>
-    </nav>
-    
-    <div class="bg-shape-left"></div><div class="bg-shape-right"></div>
-    
-    <div class="container">
-        <!-- Supprime ou laisse cette ligne si tu ajoutes ton fichier logo.png sur GitHub -->
-        <img src="logo.png" alt="" class="brand-logo" onerror="this.style.display='none'">
-
-        <div class="badge">Basé sur Debian stable</div>
-        <div class="brand-wrapper">
-            <h1>Djibril OS</h1>
-            <div class="slogan">A little more you.</div>
-        </div>
-        <p class="description">Une distribution Linux moderne, fluide et ultra-épurée. Conçue pour offrir l'expérience de personnalisation dynamique Material You 3 au cœur de votre ordinateur.</p>
-        <a href="#" class="btn-download">Télécharger l'ISO Horizon (V1)</a>
-    </div>
-
-    <script>
-        function toggleMenu() {
-            document.getElementById('menuBtn').classList.toggle('active');
-            document.getElementById('navDrawer').classList.toggle('open');
-        }
-        document.addEventListener('click', function(e) {
-            const drawer = document.getElementById('navDrawer');
-            const btn = document.getElementById('menuBtn');
-            if (!drawer.contains(e.target) && !btn.contains(e.target) && drawer.classList.contains('open')) {
-                btn.classList.remove('active'); drawer.classList.remove('open');
-            }
-        });
-        function toggleTheme() {
-            const html = document.documentElement;
-            const btnText = document.querySelector('#themeBtn span');
-            if (html.getAttribute('data-theme') === 'dark') {
-                html.removeAttribute('data-theme'); btnText.textContent = 'Dark Mode';
-            } else {
-                html.setAttribute('data-theme', 'dark'); btnText.textContent = 'Light Mode';
-            }
-        }
-    </script>
+  <div class="badge">✨ DjibrilOS 1.1 — Fedora Kinoite & KDE Plasma 6</div>
+  <div style="margin:24px auto">
+    <svg width="100" height="100" viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="#2FBF66"/><circle cx="60" cy="60" r="42" fill="#141d12"/><path d="M46 40h15c12 0 20 8 20 20s-8 20-20 20H46V40zm10 9v22h5c6 0 10-4 10-11s-4-11-10-11h-5z" fill="#e2f5d8"/></svg>
+  </div>
+  <h1>Expressif et incassable.</h1>
+  <p>Une distribution Linux moderne au design Material 3 Expressive, basée sur Fedora Kinoite et KDE Plasma.</p>
+  <div class="btns">
+    <a id="dl" class="p" href="#">⬇️ Télécharger ISO (1.1)</a>
+    <a id="gh" class="s" href="#">💻 Code GitHub</a>
+  </div>
+  <div class="box">
+    <pre>DjibrilOSlive@djibrilos ~ fastfetch
+OS: DjibrilOS 1.1 x86_64
+DE: KDE Plasma 6 + DoodlebookOS M3
+Font: Google Sans Flex | GRUB: Green Theme</pre>
+  </div>
+  <div class="grid">
+    <div class="card"><h3>🎨 Material 3</h3><p>Design vert arrondi avec fonds clair et sombre.</p></div>
+    <div class="card"><h3>🛡️ Atomique</h3><p>Système immuable signé, impossible à casser.</p></div>
+    <div class="card"><h3>⚡ Live & OTA</h3><p>Démarrage rapide sur Ventoy et mises à jour Discover.</p></div>
+  </div>
+  <script>
+    const u = 'https://' + 'github' + '.com/djibril33445/Djibril-OS';
+    document.getElementById('gh').href = u;
+    document.getElementById('dl').href = u + '/actions';
+  </script>
 </body>
 </html>
